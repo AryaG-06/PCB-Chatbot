@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>PCB:) Pseudo Chatbot</title>
+
+  <style>
+    /* Page: pink background and black text */
+    body {
+      background-color: pink;
+      color: black;
+      font-family: Arial, sans-serif;
+      max-width: 600px;
+      margin: 20px auto;
+      padding: 0 10px;
+    }
+
+    /* White box that holds the conversation */
+    #chat {
+      background-color: white;
+      border: 1px solid black;
+      height: 400px;
+      overflow-y: auto;
+      padding: 10px;
+    }
+
+    /* Buttons the user can click */
+    button {
+      margin: 5px 5px 0 0;
+      padding: 8px;
+      cursor: pointer;
+    }
+
+    /* Lines around the trigonometry table */
+    table, th, td {
+      border: 1px solid black;
+      border-collapse: collapse;
+      padding: 5px 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Title -->
+  <h1>PCB:)</h1>
+  <p>Pseudo Chatbot (scripted demo)</p>
+
+  <!-- Messages appear here -->
+  <div id="chat"></div>
+
+  <!-- Answer buttons appear here -->
+  <div id="choices"></div>
+
+  <!-- Restart button -->
+  <button onclick="start()">Restart</button>
+
+  <script>
+    // Find the two areas of the page that will change
+    var chat = document.getElementById("chat");
+    var choices = document.getElementById("choices");
+
+    // Remembers which request the user picked: "trig" or "calculator"
+    var task = "";
+
+    // Adds one message to the chat box
+    function addMessage(sender, text) {
+      chat.innerHTML += "<p><b>" + sender + ":</b> " + text + "</p>";
+      chat.scrollTop = chat.scrollHeight; // scroll to the newest message
+    }
+
+    // Removes the old buttons
+    function clearButtons() {
+      choices.innerHTML = "";
+    }
+
+    // Creates one button and says which function it runs when clicked
+    function addButton(label, nextStep) {
+      var button = document.createElement("button");
+      button.textContent = label;
+      button.onclick = nextStep;
+      choices.appendChild(button);
+    }
+
+    // Step 1: greet the user and show the two requests
+    function start() {
+      chat.innerHTML = "";
+      task = "";
+      addMessage("PCB:)", "Hello! What would you like me to do today?");
+
+      clearButtons();
+      addButton("Generate a trigonometry table with sin, cos and tan", chooseTrig);
+      addButton("Generate code for a simple calculator", chooseCalculator);
+    }
+
+    // Step 2: the first answer is wrong on purpose
+    function chooseTrig() {
+      task = "trig";
+      addMessage("You", "Generate a trigonometry table with sin, cos and tan.");
+      addMessage("PCB:)", "Trigonometry is the study of angles and sides in triangles.");
+      showComplaints();
+    }
+
+    function chooseCalculator() {
+      task = "calculator";
+      addMessage("You", "Generate code for a simple calculator.");
+      addMessage("PCB:)", "You can add numbers in Python like this: print(2 + 3)");
+      showComplaints();
+    }
+
+    // Step 3: the user picks a way to complain
+    function showComplaints() {
+      clearButtons();
+      addButton("You misunderstood my request.", complainMisunderstood);
+      addButton("That is not what I asked for.", complainNotAsked);
+      addButton("Please read my request carefully.", complainReadCarefully);
+    }
+
+    function complainMisunderstood() {
+      addMessage("You", "You misunderstood my request.");
+      apologise();
+    }
+
+    function complainNotAsked() {
+      addMessage("You", "That is not what I asked for.");
+      apologise();
+    }
+
+    function complainReadCarefully() {
+      addMessage("You", "Please read my request carefully.");
+      apologise();
+    }
+
+    // Step 4: the chatbot apologises and checks what it understood
+    function apologise() {
+      if (task == "trig") {
+        addMessage("PCB:)", "Sorry! I thought you wanted an explanation of trigonometry. Is that right?");
+      } else {
+        addMessage("PCB:)", "Sorry! I thought you wanted an example of adding in Python. Is that right?");
+      }
+
+      clearButtons();
+      addButton("Yes, that's what I meant.", confirmFirstAnswer);
+      addButton("No, please try again.", tryAgain);
+    }
+
+    // If the first answer was what the user wanted, end the chat
+    function confirmFirstAnswer() {
+      addMessage("You", "Yes, that's what I meant.");
+      addMessage("PCB:)", "Great! I'm glad I could help.");
+      clearButtons();
+    }
+
+    // Step 5: the chatbot gives its new understanding
+    function tryAgain() {
+      addMessage("You", "No, please try again.");
+
+      if (task == "trig") {
+        addMessage("PCB:)", "Got it. You want a table of sin, cos and tan values from 0° to 90°. Correct?");
+      } else {
+        addMessage("PCB:)", "Got it. You want a calculator program that can add, subtract, multiply and divide. Correct?");
+      }
+
+      clearButtons();
+      addButton("Yes, that's correct.", confirmCorrect);
+      addButton("No, please explain again.", explainAgain);
+    }
+
+    function confirmCorrect() {
+      addMessage("You", "Yes, that's correct.");
+      showAnswer();
+    }
+
+    function explainAgain() {
+      addMessage("You", "No, please explain again.");
+
+      if (task == "trig") {
+        addMessage("PCB:)", "I will list the sin, cos and tan of common angles in a table. Here it is.");
+      } else {
+        addMessage("PCB:)", "I will write a program that asks for two numbers and a sign, then shows the result. Here it is.");
+      }
+
+      showAnswer();
+    }
+
+    // Step 6: show the final answer
+    function showAnswer() {
+      if (task == "trig") {
+        addMessage("PCB:)", `Here is your table:
+<table>
+  <tr><th>Angle</th><th>sin</th><th>cos</th><th>tan</th></tr>
+  <tr><td>0°</td><td>0</td><td>1</td><td>0</td></tr>
+  <tr><td>30°</td><td>1/2</td><td>√3/2</td><td>√3/3</td></tr>
+  <tr><td>45°</td><td>√2/2</td><td>√2/2</td><td>1</td></tr>
+  <tr><td>60°</td><td>√3/2</td><td>1/2</td><td>√3</td></tr>
+  <tr><td>90°</td><td>1</td><td>0</td><td>Undefined</td></tr>
+</table>`);
+      } else {
+        addMessage("PCB:)", `Here is your calculator code:
+<pre>
+num1 = float(input("Enter first number: "))
+operator = input("Choose +, -, * or /: ")
+num2 = float(input("Enter second number: "))
+
+if operator == "+":
+    print(num1 + num2)
+elif operator == "-":
+    print(num1 - num2)
+elif operator == "*":
+    print(num1 * num2)
+elif operator == "/":
+    if num2 != 0:
+        print(num1 / num2)
+    else:
+        print("Cannot divide by zero")
+else:
+    print("Invalid operator")
+</pre>`);
+      }
+
+      clearButtons(); // only the Restart button is left
+    }
+
+    // Run the chatbot when the page opens
+    start();
+  </script>
+
+</body>
+</html>
